@@ -12,7 +12,7 @@ const header = `// ==UserScript==
 // @namespace    k_gif
 // @version      ${version}
 // @description  回放时点“下一根”自动截 K 线面板，截图抽屉预览/删除，按项目导出 GIF
-// @match        *://openmarket.*/*
+// @match        https://openmarket.xyz/chart/*
 // @match        *://*.openmarket.*/*
 // @noframe
 // @run-at       document-start
