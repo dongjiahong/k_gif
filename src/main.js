@@ -563,7 +563,7 @@
 
     /* 抽屉主体 */
     .drawer{
-      position:fixed;top:12px;right:12px;bottom:12px;width:368px;max-width:calc(100vw - 24px);
+      position:fixed;top:calc(12px + 15vh);right:12px;bottom:12px;width:368px;max-width:calc(100vw - 24px);
       z-index:2147483646;
       background:var(--bg);
       border:1px solid var(--border);
@@ -1017,6 +1017,13 @@
     renderRegion();
   }
 
+  // 点击面板以外的地方自动收起；点选 / 框选过程中页面点击属于操作流程，不收起
+  document.addEventListener('pointerdown', (e) => {
+    if (!state.drawerOpen || app.classList.contains('picking')) return;
+    if (e.composedPath().includes(host)) return;
+    setOpen(false);
+  }, true);
+
   let toastTimer;
   function toast(msg, kind = '') {
     toastEl.textContent = msg;
@@ -1034,7 +1041,6 @@
   function renderStatus() {
     const r = regionPx();
     const hasRegion = !!r;
-    const hasNext = !!settings.nextSelector;
     const hasScreen = !!(screen && screen.track.readyState === 'live');
     const items = [
       h('div', { class: 'step' + (hasRegion ? ' ok' : '') },
@@ -1042,11 +1048,6 @@
           h('i', { class: 'step-dot' }),
           h('span', {}, hasRegion ? `截图区域 ${Math.round(r.w)}×${Math.round(r.h)}` : '未框选截图区域')),
         h('button', { class: 'step-btn', onclick: () => startEdit() }, hasRegion ? '调整' : '框选')),
-      h('div', { class: 'step' + (hasNext ? ' ok' : '') },
-        h('div', { class: 'step-l', title: settings.nextSelector || '' },
-          h('i', { class: 'step-dot' }),
-          h('span', {}, hasNext ? `下一根：${settings.nextSelector}` : '未绑定“下一根”按钮')),
-        h('button', { class: 'step-btn', onclick: () => startPick({ ...settings }, true) }, hasNext ? '重选' : '点选')),
     ];
     if (hasScreen) {
       items.push(

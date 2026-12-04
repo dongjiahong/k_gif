@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         K-GIF 回放截图
 // @namespace    k_gif
-// @version      0.1.7
+// @version      0.1.8
 // @description  回放时点“下一根”自动截 K 线面板，截图抽屉预览/删除，按项目导出 GIF
 // @match        https://openmarket.xyz/chart/*
 // @match        *://*.openmarket.*/*
@@ -876,7 +876,7 @@ var gifenc = (() => {
 (() => {
   'use strict';
   if (document.getElementById('kgif-host')) return;
-  const VERSION = '0.1.7';
+  const VERSION = '0.1.8';
 
   // 面板在 Shadow DOM 里，网站的快捷键监听看到的事件目标是宿主 div 而不是表单控件，会拦截按键和粘贴。
   // 脚本在 document-start 运行，这里的监听排在网站之前；stopImmediatePropagation 不影响浏览器默认的输入行为。
@@ -1438,7 +1438,7 @@ var gifenc = (() => {
 
     /* 抽屉主体 */
     .drawer{
-      position:fixed;top:12px;right:12px;bottom:12px;width:368px;max-width:calc(100vw - 24px);
+      position:fixed;top:calc(12px + 15vh);right:12px;bottom:12px;width:368px;max-width:calc(100vw - 24px);
       z-index:2147483646;
       background:var(--bg);
       border:1px solid var(--border);
@@ -1892,6 +1892,13 @@ var gifenc = (() => {
     renderRegion();
   }
 
+  // 点击面板以外的地方自动收起；点选 / 框选过程中页面点击属于操作流程，不收起
+  document.addEventListener('pointerdown', (e) => {
+    if (!state.drawerOpen || app.classList.contains('picking')) return;
+    if (e.composedPath().includes(host)) return;
+    setOpen(false);
+  }, true);
+
   let toastTimer;
   function toast(msg, kind = '') {
     toastEl.textContent = msg;
@@ -1909,7 +1916,6 @@ var gifenc = (() => {
   function renderStatus() {
     const r = regionPx();
     const hasRegion = !!r;
-    const hasNext = !!settings.nextSelector;
     const hasScreen = !!(screen && screen.track.readyState === 'live');
     const items = [
       h('div', { class: 'step' + (hasRegion ? ' ok' : '') },
@@ -1917,11 +1923,6 @@ var gifenc = (() => {
           h('i', { class: 'step-dot' }),
           h('span', {}, hasRegion ? `截图区域 ${Math.round(r.w)}×${Math.round(r.h)}` : '未框选截图区域')),
         h('button', { class: 'step-btn', onclick: () => startEdit() }, hasRegion ? '调整' : '框选')),
-      h('div', { class: 'step' + (hasNext ? ' ok' : '') },
-        h('div', { class: 'step-l', title: settings.nextSelector || '' },
-          h('i', { class: 'step-dot' }),
-          h('span', {}, hasNext ? `下一根：${settings.nextSelector}` : '未绑定“下一根”按钮')),
-        h('button', { class: 'step-btn', onclick: () => startPick({ ...settings }, true) }, hasNext ? '重选' : '点选')),
     ];
     if (hasScreen) {
       items.push(
