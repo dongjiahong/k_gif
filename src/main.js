@@ -25,6 +25,7 @@
     region: null,
     theme: 'dark',
     fabBottom: 88,
+    hideWatermark: true,
   };
   const kv = {
     get(k, d) {
@@ -43,6 +44,15 @@
   };
   const saved0 = kv.get('settings', {});
   let settings = Object.fromEntries(Object.entries(DEFAULTS).map(([k, d]) => [k, saved0[k] ?? d]));
+
+  /* ---------- 隐藏回放水印（页面级 CSS，需放在宿主元素之外） ---------- */
+  const watermarkStyle = document.createElement('style');
+  watermarkStyle.id = 'kgif-hide-watermark';
+  document.documentElement.append(watermarkStyle);
+  const applyHideWatermark = () => {
+    watermarkStyle.textContent = settings.hideWatermark ? '.rb-watermark__stack{display:none!important}' : '';
+  };
+  applyHideWatermark();
 
   /* ---------- IndexedDB：projects / shots ---------- */
   const dbp = new Promise((res, rej) => {
@@ -786,6 +796,7 @@
     .row>label{width:116px;flex:none;color:var(--text-2);font-size:12.5px}
     .row input[type=text]{flex:1;min-width:0}
     .row input[type=number]{width:104px}
+    .row input[type=checkbox]{width:15px;height:15px;flex:none;accent-color:var(--accent);cursor:pointer}
     .row .unit{font-size:12px;color:var(--text-3)}
     .hint{color:var(--text-3);font-size:12px;line-height:1.45;margin-top:-4px}
     .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;padding-top:10px;border-top:1px solid var(--border)}
@@ -1433,8 +1444,9 @@
     const inputs = {};
     const text = (key) => (inputs[key] = h('input', { type: 'text', value: draft[key], spellcheck: false, placeholder: 'CSS 选择器，可点右侧“点选”' }));
     const num = (key, min = 0, max = 60000) => (inputs[key] = h('input', { type: 'number', value: draft[key], min, max }));
+    const chkHideWatermark = h('input', { type: 'checkbox', checked: !!draft.hideWatermark });
     const read = () => {
-      const d = { nextSelector: inputs.nextSelector.value.trim() };
+      const d = { nextSelector: inputs.nextSelector.value.trim(), hideWatermark: chkHideWatermark.checked };
       for (const k of ['captureDelay', 'frameDelay', 'lastFrameDelay', 'scale']) {
         d[k] = Math.max(0, Number(inputs[k].value) || 0);
       }
@@ -1453,12 +1465,14 @@
       h('div', { class: 'row' }, h('label', {}, '默认每帧时长'), num('frameDelay', 20), h('span', { class: 'unit' }, 'ms')),
       h('div', { class: 'row' }, h('label', {}, '默认末帧停留'), num('lastFrameDelay', 20), h('span', { class: 'unit' }, 'ms')),
       h('div', { class: 'row' }, h('label', {}, '默认导出缩放'), num('scale', 10, 100), h('span', { class: 'unit' }, '%（10–100）')),
+      h('div', { class: 'row' }, h('label', {}, '隐藏回放水印'), chkHideWatermark, h('span', { class: 'unit' }, '隐藏页面上的“回放 / 历史模式”水印')),
       h('div', { class: 'actions' },
         h('button', { onclick: closeModal }, '取消'),
         h('button', {
           class: 'primary',
           onclick: () => {
             saveSettings(read());
+            applyHideWatermark();
             closeModal();
             renderStatus();
             renderRegion();
