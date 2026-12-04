@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         K-GIF 回放截图
 // @namespace    k_gif
-// @version      0.1.8
+// @version      0.1.9
 // @description  回放时点“下一根”自动截 K 线面板，截图抽屉预览/删除，按项目导出 GIF
 // @match        https://openmarket.xyz/chart/*
 // @match        *://*.openmarket.*/*
@@ -876,7 +876,7 @@ var gifenc = (() => {
 (() => {
   'use strict';
   if (document.getElementById('kgif-host')) return;
-  const VERSION = '0.1.8';
+  const VERSION = '0.1.9';
 
   // 面板在 Shadow DOM 里，网站的快捷键监听看到的事件目标是宿主 div 而不是表单控件，会拦截按键和粘贴。
   // 脚本在 document-start 运行，这里的监听排在网站之前；stopImmediatePropagation 不影响浏览器默认的输入行为。
@@ -1438,7 +1438,7 @@ var gifenc = (() => {
 
     /* 抽屉主体 */
     .drawer{
-      position:fixed;top:calc(12px + 15vh);right:12px;bottom:12px;width:368px;max-width:calc(100vw - 24px);
+      position:fixed;top:calc(21.8vh + 10px);right:12px;bottom:12px;width:368px;max-width:calc(100vw - 24px);
       z-index:2147483646;
       background:var(--bg);
       border:1px solid var(--border);
